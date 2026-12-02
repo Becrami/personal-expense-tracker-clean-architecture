@@ -1,6 +1,9 @@
+
 import type { Category } from "../../domain/entities/Expense.js";
-import type { BudgetRepository } from "./SetBudget.js";
-import type { ExpenseQueryRepository } from "./ListExpenses.js";
+import type {
+  BudgetRepository,
+  ExpenseQueryRepository,
+} from "../ports/RepositoryPorts.js";
 import { calculateBudgetStatus } from "../../domain/services/BudgetStatus.js";
 
 export interface CategorySummary {
@@ -18,8 +21,12 @@ export class GetMonthlySummary {
   ) {}
 
   async execute(year: number, month: number): Promise<CategorySummary[]> {
-    if (month < 1 || month > 12) {
-      throw new Error("Mes inválido");
+    if (!Number.isInteger(year) || year < 1900) {
+      throw new Error("El año no es válido");
+    }
+
+    if (!Number.isInteger(month) || month < 1 || month > 12) {
+      throw new Error("El mes debe estar entre 1 y 12");
     }
 
     const categories: Category[] = [

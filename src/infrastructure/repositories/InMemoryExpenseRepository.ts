@@ -1,6 +1,9 @@
+
 import type { Expense } from "../../domain/entities/Expense.js";
-import type { ExpenseRepository } from "../../application/use-cases/RegisterExpense.js";
-import type { ExpenseQueryRepository } from "../../application/use-cases/ListExpenses.js";
+import type {
+  ExpenseRepository,
+  ExpenseQueryRepository,
+} from "../../application/ports/RepositoryPorts.js";
 
 export class InMemoryExpenseRepository
   implements ExpenseRepository, ExpenseQueryRepository

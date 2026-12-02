@@ -1,10 +1,7 @@
+
 import { Budget } from "../../domain/entities/Budget.js";
 import type { Category } from "../../domain/entities/Expense.js";
-
-export interface BudgetRepository {
-  save(budget: Budget): Promise<void>;
-  findByCategory(category: Category): Promise<Budget | null>;
-}
+import type { BudgetRepository } from "../ports/RepositoryPorts.js";
 
 export class SetBudget {
   constructor(private readonly repository: BudgetRepository) {}

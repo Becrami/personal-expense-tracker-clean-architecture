@@ -1,8 +1,6 @@
-import { Expense } from "../../domain/entities/Expense.js";
 
-export interface ExpenseRepository {
-  save(expense: Expense): Promise<void>;
-}
+import { Expense } from "../../domain/entities/Expense.js";
+import type { ExpenseRepository } from "../ports/RepositoryPorts.js";
 
 export class RegisterExpense {
   constructor(private readonly repository: ExpenseRepository) {}

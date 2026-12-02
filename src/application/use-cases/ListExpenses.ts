@@ -1,12 +1,6 @@
-import type { Expense, Category } from "../../domain/entities/Expense.js";
 
-export interface ExpenseQueryRepository {
-  findByMonth(
-    year: number,
-    month: number,
-    category?: Category,
-  ): Promise<Expense[]>;
-}
+import type { Expense, Category } from "../../domain/entities/Expense.js";
+import type { ExpenseQueryRepository } from "../ports/RepositoryPorts.js";
 
 export class ListExpenses {
   constructor(private readonly repository: ExpenseQueryRepository) {}
@@ -16,7 +10,11 @@ export class ListExpenses {
     month: number,
     category?: Category,
   ): Promise<Expense[]> {
-    if (month < 1 || month > 12) {
+    if (!Number.isInteger(year) || year < 1900) {
+      throw new Error("El año no es válido");
+    }
+
+    if (!Number.isInteger(month) || month < 1 || month > 12) {
       throw new Error("El mes debe estar entre 1 y 12");
     }
 
