@@ -1,5 +1,6 @@
-import { InMemoryExpenseRepository } from "./infrastructure/repositories/InMemoryExpenseRepository.js";
-import { InMemoryBudgetRepository } from "./infrastructure/repositories/InMemoryBudgetRepository.js";
+
+import { SQLiteExpenseRepository } from "./infrastructure/repositories/SQLiteExpenseRepository.js";
+import { SQLiteBudgetRepository } from "./infrastructure/repositories/SQLiteBudgetRepository.js";
 
 import { SetBudget } from "./application/use-cases/SetBudget.js";
 import { RegisterExpense } from "./application/use-cases/RegisterExpense.js";
@@ -7,8 +8,9 @@ import { ListExpenses } from "./application/use-cases/ListExpenses.js";
 import { GetMonthlySummary } from "./application/use-cases/GetMonthlySummary.js";
 
 async function main(): Promise<void> {
-  const expenseRepository = new InMemoryExpenseRepository();
-  const budgetRepository = new InMemoryBudgetRepository();
+  // Composición de dependencias
+  const expenseRepository = new SQLiteExpenseRepository();
+  const budgetRepository = new SQLiteBudgetRepository();
 
   const setBudget = new SetBudget(budgetRepository);
   const registerExpense = new RegisterExpense(expenseRepository);
@@ -19,24 +21,32 @@ async function main(): Promise<void> {
     budgetRepository,
   );
 
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth() + 1;
+
+  // Configurar presupuesto
   await setBudget.execute("Alimentación", 1000);
 
-  await registerExpense.execute(
-    400,
-    "Alimentación",
-    new Date(),
-    "Compra de alimentos",
+  // Evitar registrar repetidamente el mismo gasto de demostración
+  const existingExpenses = await listExpenses.execute(year, month);
+
+  const demoExpenseExists = existingExpenses.some(
+    (expense) => expense.description === "Compra de alimentos",
   );
 
-  const expenses = await listExpenses.execute(
-    new Date().getFullYear(),
-    new Date().getMonth() + 1,
-  );
+  if (!demoExpenseExists) {
+    await registerExpense.execute(
+      400,
+      "Alimentación",
+      today,
+      "Compra de alimentos",
+    );
+  }
 
-  const summary = await monthlySummary.execute(
-    new Date().getFullYear(),
-    new Date().getMonth() + 1,
-  );
+  // Consultar información
+  const expenses = await listExpenses.execute(year, month);
+  const summary = await monthlySummary.execute(year, month);
 
   console.log("=== CONTROL DE GASTOS PERSONALES ===");
   console.log("Responsable: Becket Ramiro Menchaca Velásquez");
