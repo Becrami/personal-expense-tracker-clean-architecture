@@ -1,0 +1,55 @@
+import type { Category } from "../../domain/entities/Expense.js";
+import type { BudgetRepository } from "./SetBudget.js";
+import type { ExpenseQueryRepository } from "./ListExpenses.js";
+import { calculateBudgetStatus } from "../../domain/services/BudgetStatus.js";
+
+export interface CategorySummary {
+  category: Category;
+  totalSpent: number;
+  budget: number | null;
+  remaining: number | null;
+  status: string;
+}
+
+export class GetMonthlySummary {
+  constructor(
+    private readonly expenses: ExpenseQueryRepository,
+    private readonly budgets: BudgetRepository,
+  ) {}
+
+  async execute(year: number, month: number): Promise<CategorySummary[]> {
+    if (month < 1 || month > 12) {
+      throw new Error("Mes inválido");
+    }
+
+    const categories: Category[] = [
+      "Alimentación",
+      "Transporte",
+      "Vivienda",
+      "Salud",
+      "Educación",
+    ];
+
+    const expenses = await this.expenses.findByMonth(year, month);
+
+    const summaries: CategorySummary[] = [];
+
+    for (const category of categories) {
+      const totalSpent = expenses
+        .filter((expense) => expense.category === category)
+        .reduce((total, expense) => total + expense.amount, 0);
+
+      const budget = await this.budgets.findByCategory(category);
+
+      summaries.push({
+        category,
+        totalSpent,
+        budget: budget?.amount ?? null,
+        remaining: budget ? budget.amount - totalSpent : null,
+        status: calculateBudgetStatus(totalSpent, budget?.amount),
+      });
+    }
+
+    return summaries;
+  }
+}
